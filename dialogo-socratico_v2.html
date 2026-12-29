@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diálogo — Sócrates & Platão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-bg: #16232B;
+    --ink-bg-deep: #0F1A20;
+    --parchment: #F3ECDD;
+    --parchment-dim: #E7DFCC;
+    --text-dark: #201B12;
+    --text-mid: #5B5240;
+    --socrates: #4A7A8C;
+    --socrates-deep: #345763;
+    --platao: #C9A45C;
+    --platao-deep: #9C7B3C;
+    --line: #D8CDB0;
+    --radius: 3px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--ink-bg);
+    background-image: radial-gradient(circle at 20% 10%, #1D3038 0%, var(--ink-bg) 45%);
+    color: var(--text-dark);
+    font-family: 'Work Sans', sans-serif;
+    min-height: 100vh;
+    padding: 48px 20px 80px;
+  }
+
+  .page{
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  header{
+    text-align: left;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(243,236,221,0.18);
+  }
+
+  header h1{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 46px;
+    color: var(--parchment);
+    margin: 0 0 8px;
+    letter-spacing: 0.01em;
+  }
+
+  header p{
+    color: rgba(243,236,221,0.65);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 560px;
+    margin: 0;
+  }
+
+  .panel{
+    background: var(--parchment);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+  }
+
+  .config{
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .field{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .field label{
+    font-size: 12.5px;
+    color: var(--text-mid);
+    font-weight: 500;
+  }
+
+  .field.small{ flex: 0 0 160px; min-width: 140px; }
+
+  input[type=password], input[type=text], select, textarea{
+    font-family: 'Work Sans', sans-serif;
+    font-size: 14.5px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--text-dark);
+  }
+
+  input:focus, textarea:focus{
+    outline: 2px solid var(--socrates);
+    outline-offset: 1px;
+  }
+
+  .config-note{
+    font-size: 12.5px;
+    color: var(--text-mid);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  .phrase-form{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .phrase-form label{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--text-dark);
+  }
+
+  textarea{
+    resize: vertical;
+    min-height: 70px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  button{
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14.5px;
+    border: none;
+    border-radius: var(--radius);
+    padding: 12px 22px;
+    background: var(--text-dark);
+    color: var(--parchment);
+    cursor: pointer;
+    align-self: flex-start;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  button:hover:not(:disabled){ background: var(--socrates-deep); }
+  button:active:not(:disabled){ transform: scale(0.98); }
+  button:disabled{ opacity: 0.5; cursor: default; }
+
+  .error-box{
+    background: #4A2020;
+    color: #F3D9D9;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .result{
+    animation: rise 0.5s ease both;
+  }
+
+  @keyframes rise{
+    from{ opacity: 0; transform: translateY(10px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .quote-line{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 24px;
+    color: var(--parchment);
+    padding: 0 4px 20px;
+  }
+
+  .dialogue-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 640px){
+    .dialogue-grid{ grid-template-columns: 1fr; }
+  }
+
+  .voice-panel{
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .voice-panel.socrates{
+    background: linear-gradient(180deg, #EAF1F2, #E1EBEC);
+    border-top: 3px solid var(--socrates);
+  }
+
+  .voice-panel.platao{
+    background: linear-gradient(180deg, #F7EFDC, #F2E7CC);
+    border-top: 3px solid var(--platao);
+  }
+
+  .voice-name{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+
+  .voice-panel.socrates .voice-name{ color: var(--socrates-deep); }
+  .voice-panel.platao .voice-name{ color: var(--platao-deep); }
+
+  .voice-role{
+    font-size: 12.5px;
+    color: var(--text-mid);
+    margin: 0 0 16px;
+  }
+
+  .socrates ol{
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .socrates li{
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .platao-idea{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--text-dark);
+    border-left: 2px solid var(--platao);
+    padding-left: 16px;
+  }
+
+  .synthesis{
+    margin-top: 18px;
+    background: var(--parchment-dim);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+  }
+
+  .synthesis h3{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 20px;
+    margin: 0 0 12px;
+  }
+
+  .synthesis .row{
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  .synthesis .row b{
+    font-weight: 600;
+  }
+
+  .synthesis .row.socrates b{ color: var(--socrates-deep); }
+  .synthesis .row.platao b{ color: var(--platao-deep); }
+
+  .history{
+    margin-top: 44px;
+  }
+
+  .history h2{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--parchment);
+    font-size: 22px;
+    margin: 0 0 14px;
+  }
+
+  .history-item{
+    background: rgba(243,236,221,0.06);
+    border: 1px solid rgba(243,236,221,0.14);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .history-item summary{
+    padding: 12px 16px;
+    cursor: pointer;
+    color: var(--parchment);
+    font-size: 14.5px;
+    list-style: none;
+  }
+
+  .history-item summary::-webkit-details-marker{ display: none; }
+
+  .history-item summary::before{
+    content: "◇ ";
+    color: var(--platao);
+  }
+
+  .history-item .history-body{
+    padding: 0 16px 16px;
+  }
+
+  .loading{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-mid);
+    font-size: 14px;
+    padding: 6px 0;
+  }
+
+  .dot{
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--socrates);
+    animation: pulse 1.1s infinite ease-in-out;
+  }
+  .dot:nth-child(2){ animation-delay: 0.15s; background: var(--platao); }
+  .dot:nth-child(3){ animation-delay: 0.3s; background: var(--socrates); }
+
+  @keyframes pulse{
+    0%, 100%{ opacity: 0.25; transform: scale(0.85); }
+    50%{ opacity: 1; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <h1>Diálogo — Sócrates & Platão</h1>
+    <p>Você fornece a frase do dia a dia. O jogo devolve duas leituras: a pergunta que desmonta a certeza, e a ideia que busca o que está por trás dela.</p>
+  </header>
+
+  <div class="panel">
+    <div class="config">
+      <div class="field small">
+        <label for="provider">Provedor</label>
+        <select id="provider">
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Gemini (Google AI Studio)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="apiKey" id="apiKeyLabel">Chave da API OpenAI</label>
+        <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off">
+      </div>
+      <div class="field small">
+        <label for="model">Modelo</label>
+        <input type="text" id="model" value="gpt-4o-mini">
+      </div>
+    </div>
+    <p class="config-note" id="configNote">A chave fica só na memória desta aba — não é salva em disco nem enviada a nenhum servidor além da OpenAI, diretamente do seu navegador. Feche a página e será preciso colar de novo. Para um app de uso público, mova essa chamada para um backend simples em vez de expor a chave no navegador.</p>
+  </div>
+
+  <div class="panel">
+    <form class="phrase-form" id="phraseForm">
+      <label for="phrase">Qual frase você quer colocar à prova?</label>
+      <textarea id="phrase" placeholder="Ex: Todo empresário só pensa em lucro." required></textarea>
+      <button type="submit" id="submitBtn">Analisar frase</button>
+    </form>
+  </div>
+
+  <div id="errorBox"></div>
+  <div id="loadingBox"></div>
+  <div id="resultBox"></div>
+
+  <div class="history" id="historySection" style="display:none;">
+    <h2>Rodadas anteriores</h2>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Você conduz um jogo de raciocínio inspirado em Sócrates e Platão.
+
+DINÂMICA
+O usuário envia frases que pessoas normalmente falam no cotidiano (ex: "Todo empresário só pensa em lucro."). Para cada frase, você analisa usando duas abordagens.
+
+SÓCRATES — QUESTIONAMENTOS
+Crie de 4 a 6 perguntas que Sócrates poderia fazer à pessoa que acabou de afirmar aquilo. As perguntas devem: questionar as definições utilizadas; revelar pressupostos escondidos; testar se a afirmação vale para todos os casos; procurar contradições; fazer a pessoa reconsiderar o que afirmou; não partir imediatamente para uma opinião contrária. Sócrates deve QUESTIONAR, nunca apresentar opinião contrária diretamente. As perguntas devem soar naturais numa conversa, não acadêmicas.
+
+PLATÃO — IDEIA/PRINCÍPIO DE OPOSIÇÃO
+Depois das perguntas, apresente uma ideia que se oponha à afirmação numa perspectiva inspirada em Platão. Não precisa ser citação histórica. A ideia deve: ir além de exemplos particulares; procurar o conceito por trás da afirmação; diferenciar aparência/opinião de algo mais fundamental; questionar se o que a frase menciona define a essência do conceito; buscar o que seria universal ou essencial. Não diga apenas "Platão discordaria" — mostre qual é a ideia em oposição. Dependendo da frase, o princípio pode envolver verdade, conhecimento, beleza, bem, liberdade, inteligência, felicidade, essência, etc. Não force uma leitura platônica quando não fizer sentido, e não transforme tudo em "justiça".
+
+EXPLICAÇÃO FINAL
+Explique em uma frase curta cada um: o que Sócrates está tentando descobrir; o que Platão está tentando colocar em questão; qual a diferença entre os dois movimentos nesse exemplo específico. Linguagem simples e prática, sem aula longa.
+
+REGRAS
+- Não invente citações históricas reais de Sócrates ou Platão; deixe implícito que é uma formulação inspirada.
+- Se a frase tiver mais de uma interpretação, escolha a mais natural do cotidiano.
+- Não é preciso concordar nem discordar da frase.
+- Não use conceitos filosóficos muito além do nível de "O Mundo de Sofia".
+- Seja direto.
+
+FORMATO DE SAÍDA
+Responda SOMENTE com um objeto JSON válido, sem markdown, sem texto fora do JSON, no seguinte formato exato:
+{
+  "frase": "a frase recebida",
+  "socrates": ["pergunta 1", "pergunta 2", "pergunta 3", "pergunta 4"],
+  "platao": "a ideia/princípio de oposição, formulada como texto corrido",
+  "explicacao": {
+    "socrates": "o que Sócrates está tentando descobrir",
+    "platao": "o que Platão está tentando colocar em questão",
+    "diferenca": "a diferença entre os dois movimentos nesse exemplo"
+  }
+}`;
+
+const form = document.getElementById('phraseForm');
+const submitBtn = document.getElementById('submitBtn');
+const resultBox = document.getElementById('resultBox');
+const errorBox = document.getElementById('errorBox');
+const loadingBox = document.getElementById('loadingBox');
+const historySection = document.getElementById('historySection');
+const historyList = document.getElementById('historyList');
+const providerSelect = document.getElementById('provider');
+const apiKeyInput = document.getElementById('apiKey');
+const apiKeyLabel = document.getElementById('apiKeyLabel');
+const modelInput = document.getElementById('model');
+const configNote = document.getElementById('configNote');
+
+const PROVIDERS = {
+  openai: {
+    name: 'OpenAI',
+    endpoint: 'https://api.openai.com/v1/chat/completions',
+    defaultModel: 'gpt-4o-mini',
+    keyLabel: 'Chave da API OpenAI',
+    keyPlaceholder: 'sk-...',
+    note: 'A chave fica só na memória desta aba — não é salva em disco nem enviada a nenhum servidor além da OpenAI, diretamente do seu navegador. Feche a página e será preciso colar de novo. Para um app de uso público, mova essa chamada para um backend simples em vez de expor a chave no navegador.'
+  },
+  gemini: {
+    name: 'Gemini',
+    endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    defaultModel: 'gemini-3.8-flash',
+    keyLabel: 'Chave da API Gemini (Google AI Studio)',
+    keyPlaceholder: 'AIza...',
+    note: 'A chave do Google AI Studio fica só na memória desta aba — não é salva em disco nem enviada a nenhum servidor além da API Gemini, diretamente do seu navegador. Feche a página e será preciso colar de novo. Para um app de uso público, mova essa chamada para um backend simples em vez de expor a chave no navegador.'
+  }
+};
+
+let rounds = [];
+
+function currentProvider(){
+  return PROVIDERS[providerSelect.value] || PROVIDERS.openai;
+}
+
+function updateProviderFields(){
+  const provider = currentProvider();
+  apiKeyLabel.textContent = provider.keyLabel;
+  apiKeyInput.placeholder = provider.keyPlaceholder;
+  modelInput.value = provider.defaultModel;
+  configNote.textContent = provider.note;
+}
+
+providerSelect.addEventListener('change', updateProviderFields);
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function validateResult(data){
+  const hasText = value => typeof value === 'string' && value.trim().length > 0;
+
+  if(!data || typeof data !== 'object' || Array.isArray(data)){
+    throw new Error('A resposta da IA não contém o objeto JSON esperado.');
+  }
+  if(!hasText(data.frase) || !Array.isArray(data.socrates) || data.socrates.length < 4 || data.socrates.length > 6 || !data.socrates.every(hasText)){
+    throw new Error('A resposta da IA não contém de 4 a 6 perguntas socráticas válidas.');
+  }
+  if(!hasText(data.platao) || !data.explicacao || typeof data.explicacao !== 'object' ||
+    !hasText(data.explicacao.socrates) || !hasText(data.explicacao.platao) || !hasText(data.explicacao.diferenca)){
+    throw new Error('A resposta da IA está incompleta. Tente novamente.');
+  }
+  return data;
+}
+
+async function requestAnalysis(provider, apiKey, model, phrase){
+  const response = await fetch(provider.endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      response_format: { type: 'json_object' },
+      temperature: 0.8,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: phrase }
+      ]
+    })
+  });
+
+  if(!response.ok){
+    const errData = await response.json().catch(() => ({}));
+    const message = errData?.error?.message || `Erro da API (status ${response.status})`;
+    throw new Error(`${provider.name}: ${message}`);
+  }
+
+  const data = await response.json();
+  const raw = data.choices?.[0]?.message?.content;
+  if(!raw) throw new Error(`${provider.name}: a API não retornou conteúdo.`);
+
+  try{
+    return validateResult(JSON.parse(raw));
+  }catch(err){
+    if(err instanceof SyntaxError){
+      throw new Error(`${provider.name}: não consegui interpretar a resposta da IA como JSON. Tente novamente.`);
+    }
+    throw err;
+  }
+}
+
+function renderResult(data){
+  const questionsHtml = data.socrates.map(q => `<li>${escapeHtml(q)}</li>`).join('');
+  return `
+    <div class="result">
+      <div class="quote-line">"${escapeHtml(data.frase)}"</div>
+      <div class="dialogue-grid">
+        <div class="voice-panel socrates">
+          <div class="voice-name">Sócrates</div>
+          <div class="voice-role">questionamentos</div>
+          <ol>${questionsHtml}</ol>
+        </div>
+        <div class="voice-panel platao">
+          <div class="voice-name">Platão</div>
+          <div class="voice-role">ideia em oposição</div>
+          <div class="platao-idea">${escapeHtml(data.platao)}</div>
+        </div>
+      </div>
+      <div class="synthesis">
+        <h3>O que está acontecendo aqui</h3>
+        <div class="row socrates"><b>Sócrates —</b> ${escapeHtml(data.explicacao.socrates)}</div>
+        <div class="row platao"><b>Platão —</b> ${escapeHtml(data.explicacao.platao)}</div>
+        <div class="row"><b>Diferença —</b> ${escapeHtml(data.explicacao.diferenca)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function addToHistory(data){
+  rounds.unshift(data);
+  historySection.style.display = 'block';
+  const details = document.createElement('details');
+  details.className = 'history-item';
+  details.innerHTML = `
+    <summary>${escapeHtml(data.frase)}</summary>
+    <div class="history-body">${renderResult(data)}</div>
+  `;
+  historyList.prepend(details);
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorBox.innerHTML = '';
+  resultBox.innerHTML = '';
+
+  const provider = currentProvider();
+  const apiKey = apiKeyInput.value.trim();
+  const model = modelInput.value.trim() || provider.defaultModel;
+  const phrase = document.getElementById('phrase').value.trim();
+
+  if(!apiKey){
+    errorBox.innerHTML = `<div class="error-box">Cole sua chave da API ${escapeHtml(provider.name)} antes de analisar uma frase.</div>`;
+    return;
+  }
+  if(!phrase){ return; }
+
+  submitBtn.disabled = true;
+  loadingBox.innerHTML = '<div class="loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Sócrates está formulando as perguntas...</div>';
+
+  try{
+    const parsed = await requestAnalysis(provider, apiKey, model, phrase);
+
+    resultBox.innerHTML = renderResult(parsed);
+    addToHistory(parsed);
+    document.getElementById('phrase').value = '';
+
+  }catch(err){
+    errorBox.innerHTML = `<div class="error-box">${escapeHtml(err.message || 'Algo deu errado ao chamar a API.')}</div>`;
+  }finally{
+    loadingBox.innerHTML = '';
+    submitBtn.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
